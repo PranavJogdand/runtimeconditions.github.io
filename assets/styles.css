@@ -231,6 +231,8 @@ a:hover {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
+  /* Sit above the reading progress bar along the bottom of the header. */
+  z-index: 1;
   width: max-content;
   max-width: 240px;
   padding: 7px 10px;
@@ -262,6 +264,123 @@ a:hover {
 
 @media (prefers-reduced-motion: reduce) {
   .top-links :is(a, button)[data-tip]::before {
+    transition: none;
+  }
+}
+
+/* The menu button replaces the top links once they no longer fit on one line. */
+.nav-toggle {
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .nav-toggle:hover {
+    background: var(--chip-bg);
+  }
+}
+
+.nav-toggle-icon path {
+  transform-origin: 12px 12px;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-top {
+  transform: translateY(5px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-mid {
+  opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bottom {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+@media (max-width: 960px) {
+  .header-inner {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand-logo {
+    height: 46px;
+  }
+
+  .nav-toggle {
+    display: inline-grid;
+  }
+
+  /* The links drop down below the header as a list. */
+  .top-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    max-height: calc(100dvh - 100%);
+    overflow-y: auto;
+    padding: 8px 14px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--header-bg);
+    box-shadow: 0 14px 24px rgba(11, 19, 21, 0.1);
+    font-size: 16px;
+  }
+
+  .site-header.nav-open .top-links {
+    display: flex;
+  }
+
+  .top-links a:not(.social-link) {
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 10px;
+    border-radius: var(--radius);
+  }
+
+  .top-links a:not(.social-link):hover,
+  .top-links a[aria-current="page"] {
+    background: var(--chip-bg);
+  }
+
+  .top-links .nav-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* GitHub and Slack sit side by side at the end of the list. */
+  .top-links .social-link {
+    width: 44px;
+    height: 44px;
+  }
+
+  .top-links .social-github {
+    margin-top: 6px;
+  }
+
+  .top-links .social-link + .social-link {
+    margin: -44px 0 0 50px;
+  }
+
+  .top-links :is(a, button)[data-tip]::before {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) and (prefers-reduced-motion: reduce) {
+  .nav-toggle-icon path {
     transition: none;
   }
 }
@@ -462,6 +581,8 @@ code {
   /* Highlighted words in a sentence keep the sentence's font; only code blocks use the monospace face. */
   font-family: inherit;
   font-size: inherit;
+  /* Long names, such as package paths, break rather than push the page wider on small screens. */
+  overflow-wrap: break-word;
 }
 
 .note {
@@ -649,6 +770,69 @@ tr:last-child td {
   border-bottom: 0;
 }
 
+/* On small screens each table row becomes a card, with every cell after the
+   first labelled by its column heading (the labels are added by buggy.js). */
+@media (max-width: 640px) {
+  .table-wrap.is-stackable {
+    overflow: visible;
+    border: 0;
+    background: none;
+  }
+
+  .is-stackable table {
+    min-width: 0;
+  }
+
+  .is-stackable thead,
+  .is-stackable .table-head-row {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .is-stackable :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .is-stackable tr {
+    padding: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .is-stackable tr + tr {
+    margin-top: 10px;
+  }
+
+  .table-wrap.is-stackable td {
+    width: auto;
+    padding: 6px 14px;
+    border: 0;
+  }
+
+  .table-wrap.is-stackable :is(td, td code) {
+    overflow-wrap: anywhere;
+  }
+
+  .is-stackable td:first-child {
+    font-weight: 700;
+  }
+
+  .is-stackable td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+}
+
 .link-list {
   display: grid;
   gap: 8px;
@@ -819,26 +1003,52 @@ tr:last-child td {
 }
 
 @media (max-width: 920px) {
-  .header-inner {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .top-links {
-    justify-content: flex-start;
-  }
-
   .guide-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 22px;
   }
 
+  /* The chapters become one strip that scrolls sideways, so the page starts near the top. */
   .sidebar {
     position: static;
+    max-height: none;
+    padding: 12px 0;
+  }
+
+  .sidebar-title {
+    margin-bottom: 8px;
+    padding: 0 14px;
   }
 
   .chapter-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 0 14px 2px;
+    scrollbar-width: none;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+    mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 28px), transparent);
+  }
+
+  .chapter-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chapter-list li {
+    flex: none;
+  }
+
+  .chapter-list a {
+    grid-template-columns: auto auto;
+    gap: 6px;
+    padding: 7px 11px;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+
+  .sidebar .chapter-list a[aria-current="page"] {
+    border-color: var(--accent);
+    box-shadow: none;
   }
 
   .two-col {
@@ -857,10 +1067,6 @@ tr:last-child td {
   .footer {
     padding-left: 14px;
     padding-right: 14px;
-  }
-
-  .chapter-list {
-    grid-template-columns: 1fr;
   }
 
   .page-title {

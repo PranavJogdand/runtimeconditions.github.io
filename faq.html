@@ -24,13 +24,14 @@
     <link rel="icon" type="image/svg+xml" href="assets/runtime-conditions-icon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
-    <link rel="stylesheet" href="assets/styles.css?v=3" />
+    <link rel="stylesheet" href="assets/styles.css?v=4" />
   </head>
   <body>
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="index.html"><img class="brand-logo" src="assets/runtime-conditions-logo.svg" width="165" height="56" alt="Runtime Conditions"></a>
-        <nav class="top-links" aria-label="Top links">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><svg class="nav-toggle-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="nav-toggle-top" d="M4 7h16"/><path class="nav-toggle-mid" d="M4 12h16"/><path class="nav-toggle-bottom" d="M4 17h16"/></svg><span class="visually-hidden">Menu</span></button>
+        <nav class="top-links" id="site-nav" aria-label="Top links">
           <a href="start.html" aria-current="page" data-tip="Read the guide, from the core ideas to running the demo"><svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span>Docs</span></a>
           <a href="how-it-works.html" data-tip="See the four stages, from a line of code to a running app"><svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg><span>How it works</span></a>
           <a href="features.html" data-tip="What Runtime Conditions gives developers and platform teams"><svg class="nav-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z"/></svg><span>Features</span></a>
@@ -208,7 +209,7 @@ data:
       </div>
     </footer>
     <script src="assets/syntax.js" defer></script>
-    <script src="assets/buggy.js?v=3" defer></script>
+    <script src="assets/buggy.js?v=4" defer></script>
     <script>
       // Open the question a link points to, such as faq.html#own-catalog.
       const openFromHash = () => {

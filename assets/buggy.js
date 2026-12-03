@@ -1,5 +1,6 @@
 // The home page stage explorer, the reading progress buggy under the header,
-// the buggy that crosses the footer, and the back-to-top button.
+// the buggy that crosses the footer, the back-to-top button, and the small-screen
+// helpers: the menu button, the chapter strip and the stacked tables.
 (() => {
   const script = document.currentScript;
   const ICON = new URL("runtime-conditions-icon.svg", script ? script.src : location.href).href;
@@ -269,7 +270,69 @@
     });
   };
 
+  // Every page: on small screens the top links fold into a menu button.
+  const menu = () => {
+    const header = document.querySelector(".site-header");
+    const toggle = header && header.querySelector(".nav-toggle");
+    const nav = toggle && document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!nav) return;
+    const wide = window.matchMedia("(min-width: 961px)");
+
+    const set = (open) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      header.classList.toggle("nav-open", open);
+    };
+
+    toggle.addEventListener("click", () => set(toggle.getAttribute("aria-expanded") !== "true"));
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !header.classList.contains("nav-open")) return;
+      set(false);
+      toggle.focus();
+    });
+    document.addEventListener("click", (event) => {
+      if (header.classList.contains("nav-open") && !header.contains(event.target)) set(false);
+    });
+    // A link to a spot on the same page leaves the page loaded, so close the menu ourselves.
+    nav.addEventListener("click", (event) => {
+      if (event.target.closest("a")) set(false);
+    });
+    wide.addEventListener("change", () => set(false));
+  };
+
+  // Guide pages: on small screens the chapter list is a strip that scrolls sideways,
+  // so start it at the chapter being read.
+  const chapters = () => {
+    const list = document.querySelector(".chapter-list");
+    const current = list && list.querySelector('[aria-current="page"]');
+    if (!current || list.scrollWidth <= list.clientWidth) return;
+    const box = list.getBoundingClientRect();
+    const item = current.getBoundingClientRect();
+    list.scrollLeft += item.left - box.left - (box.width - item.width) / 2;
+  };
+
+  // Every table: on small screens each row becomes a card, and each cell after
+  // the first is labelled with its column heading.
+  const tables = () => {
+    for (const table of document.querySelectorAll(".table-wrap table")) {
+      const rows = [...table.rows];
+      const head = table.tHead ? table.tHead.rows[0] : rows[0];
+      if (!head || ![...head.cells].every((cell) => cell.tagName === "TH")) continue;
+      head.classList.add("table-head-row");
+      const labels = [...head.cells].map((cell) => cell.textContent.trim());
+      for (const row of rows) {
+        if (row === head || row.parentElement === table.tHead) continue;
+        [...row.cells].forEach((cell, index) => {
+          if (index > 0 && labels[index]) cell.dataset.label = labels[index];
+        });
+      }
+      table.closest(".table-wrap").classList.add("is-stackable");
+    }
+  };
+
   const init = () => {
+    menu();
+    chapters();
+    tables();
     stages();
     progress();
     footer();
