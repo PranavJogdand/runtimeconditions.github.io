@@ -37,6 +37,27 @@
     sans-serif;
 }
 
+/* The dark theme keeps the logo's teal and purple, lifted so they read on a dark page. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1517;
+  --chip-bg: #1a2729;
+  --surface: #121d1f;
+  --surface-2: #172426;
+  --ink: #e3eded;
+  --muted: #9aabac;
+  --line: #263739;
+  --accent: #38c4b1;
+  --accent-2: #62d6c5;
+  --accent-soft: #103430;
+  --accent-ink: #b0eee5;
+  --accent-alt: #c48af0;
+  --github-ink: #f0f6fc;
+  --on-accent: #04201c;
+  --road: #1c2c2f;
+  --code-bg: #091012;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -306,10 +327,103 @@ a:hover {
   transform: translateY(-5px) rotate(-45deg);
 }
 
+/* The theme button sits at the far right of the header. It shows the theme it
+   switches to, and stays hidden until the theme script has run. */
+.header-inner .brand {
+  margin-right: auto;
+}
+
+.theme-toggle {
+  display: none;
+  position: relative;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -8px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+:root[data-theme] .theme-toggle {
+  display: inline-grid;
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  border-color: var(--accent);
+  background: var(--chip-bg);
+  color: var(--ink);
+}
+
+.theme-icon {
+  grid-area: 1 / 1;
+}
+
+:root[data-theme="dark"] .theme-icon-moon,
+:root:not([data-theme="dark"]) .theme-icon-sun {
+  display: none;
+}
+
+.theme-toggle[data-tip]::before {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1;
+  width: max-content;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--code-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 6px 20px rgba(11, 19, 21, 0.22);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.theme-toggle[data-tip]:hover::before,
+.theme-toggle[data-tip]:focus-visible::before {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: none) {
+  .theme-toggle[data-tip]::before {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-toggle,
+  .theme-toggle[data-tip]::before {
+    transition: none;
+  }
+}
+
 @media (max-width: 960px) {
   .header-inner {
     padding-top: 10px;
     padding-bottom: 10px;
+  }
+
+  /* Next to the menu button, at the same size, so both are easy to tap. */
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+    margin-left: 0;
+  }
+
+  .nav-toggle {
+    order: 1;
   }
 
   .brand-logo {
@@ -2460,7 +2574,7 @@ td.cmds {
   height: 38px;
   border-radius: 50%;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-weight: 800;
 }
 
